@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>Thành phố ven biển</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--teal:#3fd6c6;--teal-dk:#23a89b;--orange:#ff5f1f;--navy:#0b1a2e;--muted:#9fd8d3;--line:rgba(120,230,220,.6);--field:rgba(120,145,165,.28);--card:rgba(18,32,52,.6);color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:#f3f7fa;font-family:Inter,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:radial-gradient(ellipse at 50% 100%,rgba(255,170,90,.25),transparent 55%),radial-gradient(ellipse at 15% 85%,rgba(90,160,255,.18),transparent 40%),linear-gradient(180deg,#3a5878,#1d3350 40%,#0b1a2e);background-attachment:fixed;overflow-x:hidden}
+button,input,select{font:inherit}
+p,h2,h3{margin:0}
+form{margin:0}
+.screen{display:none;flex-direction:column;min-height:100vh;padding:16px;max-width:1100px;margin:0 auto}
+.screen.on{display:flex}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--card);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid rgba(120,220,215,.3);border-radius:14px;padding:12px 16px}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.logo{font-size:10px;font-weight:900;line-height:1.05;font-style:italic;border-right:1px solid rgba(255,255,255,.3);padding-right:10px}
+.brand b{display:block;font-size:clamp(15px,3.6vw,22px);font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand small{display:block;color:var(--muted);font-size:12px}
+.btn,.ghost{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:12px;font-weight:800;cursor:pointer;white-space:nowrap;height:46px;padding:0 16px;font-size:15px}
+.ghost{background:transparent;color:#f3f7fa;border:1.5px solid var(--line);height:auto;padding:10px 14px;font-size:14px;border-radius:10px}
+.ghost svg{width:20px;height:20px}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.teal{background:var(--teal);color:var(--navy)}
+.orange{background:var(--orange);color:#14110e}
+.ghost2{background:rgba(10,20,34,.6);color:#fff;border:1.5px solid var(--line)}
+.danger{background:transparent;color:#ff7a5c;border:1.5px solid #ff7a5c}
+.full{width:100%;height:50px;margin-top:18px;font-size:17px}
+
+/* trang chủ */
+.hero{margin:28px auto 0;width:100%;max-width:900px;padding:36px 20px 30px;text-align:center;border-radius:18px;background:rgba(18,32,52,.5);border:1px solid rgba(120,220,215,.25)}
+.hero h1{font-size:clamp(30px,6.5vw,58px);font-weight:900;text-shadow:3px 3px 0 var(--teal-dk)}
+.tag{margin-top:12px;color:#9fd8e0;font-size:clamp(14px,2.6vw,18px)}
+.play{width:min(100%,420px);height:64px;margin:28px auto 0;font-size:22px;font-weight:900}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(10px,3vw,24px);max-width:640px;margin:36px auto 0}
+.tw{display:flex;flex-direction:column;align-items:center;gap:10px}
+.tile{width:100%;max-width:110px;aspect-ratio:1;padding:0;display:flex;align-items:center;justify-content:center;background:var(--card);color:var(--teal);border:1.5px solid rgba(90,220,210,.7);border-radius:12px;cursor:pointer}
+.tile svg{width:52%;height:52%}
+.tw span{font-size:clamp(11px,2.8vw,14px);font-weight:700;text-align:center}
+.foot{margin-top:auto;padding:28px 6px 6px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:12px;color:#a9c3d1}
+
+/* sảnh chơi */
+.panel{margin-top:14px;padding:22px 20px;border-radius:18px;background:var(--card);border:1px solid rgba(120,220,215,.25)}
+.phead{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
+.phead h2{font-size:clamp(20px,4vw,30px);font-weight:900}
+.phead p{margin-top:6px;color:var(--muted)}
+.tools{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0}
+.search{flex:1 1 220px;display:flex;align-items:center;gap:8px;padding:0 14px;height:46px;border-radius:12px;border:1px solid rgba(120,220,215,.35);background:rgba(10,20,34,.7)}
+.search svg{width:20px;height:20px;color:var(--teal);flex:none}
+.search input{flex:1;min-width:0;background:none;border:0;outline:none;color:#fff;font-size:15px}
+.search input::placeholder{color:#9aa9b5}
+.thead,.room{display:grid;grid-template-columns:2fr 1fr 1.6fr;align-items:center;gap:10px}
+.thead{padding:12px 16px;border-radius:10px;background:rgba(10,20,34,.7);color:var(--teal);font-weight:800;font-size:13px;letter-spacing:.3px}
+.room{margin-top:10px;padding:14px 16px;border-radius:12px;border:1px solid rgba(120,220,215,.3);background:rgba(14,26,42,.6)}
+.rinfo{display:flex;align-items:center;gap:12px;min-width:0}
+.rinfo b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rinfo small{color:var(--muted);font-size:12px}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--teal);flex:none}
+.dot.me{background:var(--orange)}
+.cnt{display:flex;align-items:center;justify-content:center;gap:6px;color:var(--teal);font-weight:800;font-size:18px}
+.cnt svg{width:20px;height:20px}
+.act{display:flex;align-items:center;justify-content:flex-end;gap:10px;flex-wrap:wrap}
+.pill{padding:5px 12px;border-radius:999px;font-size:13px;font-weight:700}
+.pill.wait{background:#8fc9a6;color:#0f2a1f}
+.pill.full{background:#5d6470;color:#e8ecf0}
+.jb{height:40px;padding:0 16px;font-size:14px}
+.jb:disabled{background:#5d6470;color:#cfd6dd;opacity:1}
+.none{color:var(--muted);text-align:center;padding:24px}
+.empty{display:flex;flex-direction:column;align-items:center;gap:6px;padding:48px 16px;margin-top:12px;text-align:center;color:var(--muted);border:1px dashed rgba(120,220,215,.35);border-radius:12px}
+.empty b{color:#fff;font-size:18px}
+.count{margin-top:16px;text-align:center;color:var(--muted);font-size:14px}
+.count a{color:var(--teal);text-decoration:underline;cursor:pointer}
+@media(max-width:640px){.thead{display:none}.room{grid-template-columns:1fr}.act{justify-content:space-between}.cnt{justify-content:flex-start}}
+
+/* modal */
+.overlay{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(5,12,24,.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.overlay.open{display:flex}
+.modal{position:relative;width:min(440px,100%);max-height:calc(100vh - 32px);overflow:auto;padding:26px 22px 20px;border-radius:18px;background:linear-gradient(180deg,rgba(28,48,72,.95),rgba(14,28,46,.96));border:1px solid rgba(120,230,220,.45);box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.modal h2{text-align:center;font-size:clamp(24px,5.5vw,30px);font-weight:900}
+.close{position:absolute;top:12px;right:12px;width:38px;height:38px;border:0;border-radius:10px;background:rgba(40,60,85,.85);color:#fff;font-size:16px;cursor:pointer}
+.sub{text-align:center;color:var(--muted);margin:8px 0 16px}
+.gbtn{width:100%;height:50px;border:0;border-radius:26px;background:#fff;color:#1c2535;font-size:16px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:12px;cursor:pointer}
+.gbtn svg{width:24px;height:24px}
+.divider{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:14px;margin:18px 0 4px}
+.divider::before,.divider::after{content:"";flex:1;height:1px;background:rgba(120,230,220,.35)}
+label{display:block;color:var(--muted);font-size:13px;font-weight:700;margin:12px 0 6px}
+.lrow{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px}
+.lrow label{margin:0}
+.field{position:relative}
+.field input,.sel{width:100%;height:46px;border-radius:12px;border:1.5px solid var(--line);background:var(--field);color:#fff;padding:0 14px;font-size:16px;outline:none}
+.field input[type=password]{padding-right:46px}
+.field input::placeholder{color:#c3d0da;opacity:.6}
+.field input:focus,.sel:focus{box-shadow:0 0 0 3px rgba(63,214,198,.25)}
+.eye{position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:0;color:#dfe9f0;cursor:pointer;padding:6px;line-height:0}
+.eye svg{width:20px;height:20px}
+.seg{display:flex;gap:12px}
+.seg button{flex:1;height:46px;border-radius:12px;border:1.5px solid rgba(120,220,215,.4);background:rgba(20,34,52,.7);color:#fff;font-weight:700;cursor:pointer}
+.seg button.on{background:var(--orange);color:#14110e;border-color:transparent}
+.stepper{display:flex;align-items:center;border:1.5px solid var(--line);border-radius:12px;background:var(--field);overflow:hidden}
+.stepper button{width:44px;height:42px;border:0;background:none;color:#fff;font-size:22px;cursor:pointer}
+.stepper b{min-width:44px;text-align:center;font-size:18px}
+.note{color:var(--teal);font-size:13px;margin-top:14px}
+.err{color:#ff8a7a;font-size:14px;min-height:20px;margin-top:10px;text-align:center}
+.switch{text-align:center;margin-top:16px;font-size:15px}
+.switch a{color:var(--teal);font-weight:600;text-decoration:underline;cursor:pointer}
+.check{display:flex;align-items:center;gap:10px;margin-top:14px;font-size:15px;font-weight:500;color:#e6eef4;cursor:pointer}
+.check input{width:20px;height:20px;margin:0;accent-color:var(--teal)}
+.check a{color:var(--teal);text-decoration:underline}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:20px}
+.row2 .btn{width:100%;height:50px;font-size:16px}
+.wtitle{font-size:clamp(18px,4.6vw,24px)!important;font-weight:900;text-align:center}
+.spin{display:inline-block;width:24px;height:24px;margin-right:8px;vertical-align:middle;border-radius:50%;border:3px solid transparent;border-top-color:var(--teal);border-right-color:var(--orange);animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.kv{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;margin-top:12px;border:1px solid rgba(120,220,215,.35);border-radius:12px;background:rgba(10,20,34,.6)}
+.kv span{color:var(--teal);font-weight:700;font-size:14px}
+.kv b{font-size:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kv .code{color:var(--orange);letter-spacing:1px}
+hr{border:0;border-top:1px solid rgba(120,220,215,.35);margin:20px 0}
+.pl{color:#e6fbf8;font-weight:800;font-size:16px}
+.slots{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px;margin-top:12px}
+.slot{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0}
+.av{width:40px;height:40px;border-radius:50%;border:1.5px dashed rgba(160,190,200,.5);display:flex;align-items:center;justify-content:center;color:#9fb4c0;font-size:20px;position:relative}
+.av svg{width:22px;height:22px}
+.av.own{border:2px solid var(--teal);background:rgba(63,214,198,.2);color:var(--teal)}
+.crown{position:absolute;top:-11px;right:-4px;color:#ffc857;font-style:normal;font-size:14px}
+.slot small{color:var(--muted);font-size:9px;text-align:center;line-height:1.2}
+.wmsg{color:#9fd8e0;font-style:italic;text-align:center;margin-top:18px}
+.hint{text-align:center;color:#9fd8e0;font-size:14px;margin-top:14px}
+.toast{position:fixed;left:50%;bottom:28px;z-index:99;max-width:90vw;text-align:center;padding:12px 18px;border-radius:12px;background:#0f2236;border:1px solid var(--line);color:#fff;opacity:0;pointer-events:none;transform:translate(-50%,20px);transition:.25s}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* ===== BẠN BÈ ===== */
+.tw{position:relative}
+.badge{position:absolute;top:-6px;left:calc(50% + 28px);min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:#ff3b3b;color:#fff;font-size:12px;font-weight:800;font-style:normal;display:flex;align-items:center;justify-content:center}
+.fh{font-size:clamp(18px,4vw,24px);font-weight:900;margin-bottom:6px}
+.frow{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:10px;padding:12px 14px;border-radius:12px;border:1px solid rgba(120,220,215,.3);background:rgba(14,26,42,.6)}
+.fname{flex:1;min-width:0;padding:12px 14px;border-radius:10px;background:rgba(10,20,34,.6);border:1px solid rgba(120,220,215,.25);font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.finc{flex:1;min-width:0}
+.finc b{display:block;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.finc small{display:block;margin-top:3px;color:var(--muted);font-size:13px}
+.fplus{width:46px;height:46px;flex:none;border:0;border-radius:12px;background:var(--orange);color:#14110e;font-size:26px;font-weight:900;cursor:pointer}
+.fplus:disabled{background:#5d6470;color:#cfd6dd;cursor:default}
+.fbtns{display:flex;gap:8px;flex:none}
+.fbtns .btn{height:40px;padding:0 12px;font-size:14px}
+.fempty{color:var(--muted);text-align:center;padding:14px}
+</style>
+</head>
+<body>
+<!-- TRANG CHỦ -->
+<main class="screen on" id="home">
+  <header class="bar">
+    <div class="brand">
+      <div class="logo">THÀNH PHỐ<br>VEN BIỂN</div>
+      <div><b>THÀNH PHỐ VEN BIỂN</b><small>Coastal City • v1.2 • 16+</small></div>
+    </div>
+    <button class="ghost auth" type="button"></button>
+  </header>
+  <section class="hero">
+    <h1>THÀNH PHỐ VEN BIỂN</h1>
+    <p class="tag">Xây dựng thành phố. Hoàn thành nhiệm vụ. Kết nối bạn bè.</p>
+    <button class="btn teal play" id="playBtn" type="button">▶ CHƠI NGAY</button>
+    <div class="tiles" id="homeTiles"></div>
+  </section>
+  <footer class="foot">
+    <span>© 2026 Thành phố ven biển • Chính sách | Hỗ trợ | Điều khoản</span>
+    <span>ÂM THANH: BẬT • NGÔN NGỮ: VI</span>
+  </footer>
+</main>
+
+<!-- SẢNH CHƠI -->
+<main class="screen" id="lobby">
+  <header class="bar">
+    <button class="ghost" id="backBtn" type="button">← Trang chủ</button>
+    <div class="brand"><div><b>THÀNH PHỐ VEN BIỂN</b><small>Sảnh chơi</small></div></div>
+    <button class="ghost auth" type="button"></button>
+  </header>
+
+  <section class="panel">
+    <div class="phead">
+      <div><h2>SẢNH CHƠI — PHÒNG CHƠI</h2><p>Chọn phòng để tham gia hoặc tạo phòng mới</p></div>
+      <button class="btn orange" id="openCreate" type="button">+ TẠO PHÒNG</button>
+    </div>
+    <div class="tools">
+      <div class="search"><span data-icon="search"></span><input id="search" type="search" placeholder="Tìm phòng theo tên..." autocomplete="off"></div>
+      <button class="btn ghost2" id="joinCode" type="button">Nhập mã phòng</button>
+      <button class="btn teal" id="quick" type="button">GIA NHẬP NHANH</button>
+    </div>
+    <div class="thead"><span>PHÒNG CHƠI</span><span>NGƯỜI CHƠI</span><span>TRẠNG THÁI / HÀNH ĐỘNG</span></div>
+    <div id="rooms"></div>
+    <div class="empty" id="empty"><b>Chưa có phòng nào</b><span>Hãy bấm TẠO PHÒNG để mở phòng đầu tiên.</span></div>
+  </section>
+  <p class="count"><span id="count"></span> • <a id="refresh">Làm mới</a></p>
+</main>
+
+<!-- TẠO PHÒNG -->
+<div class="overlay" id="createModal">
+  <form class="modal" id="createForm" novalidate>
+    <button class="close" type="button" data-close aria-label="Đóng">✕</button>
+    <h2>TẠO PHÒNG MỚI</h2>
+    <label for="cName">TÊN PHÒNG</label>
+    <div class="field"><input id="cName" maxlength="40" placeholder="Ví dụ: Cảng Biển Đêm"></div>
+    <div class="lrow">
+      <label>SỐ NGƯỜI CHƠI TỐI ĐA (2–8)</label>
+      <div class="stepper"><button type="button" id="minus">−</button><b id="cMax">8</b><button type="button" id="plus">+</button></div>
+    </div>
+    <label>CHẾ ĐỘ CHƠI</label>
+    <div class="seg">
+      <button type="button" class="on" data-mode="public">Công khai</button>
+      <button type="button" data-mode="private">Riêng tư</button>
+    </div>
+    <label for="cPw">MẬT KHẨU PHÒNG (TÙY CHỌN)</label>
+    <div class="field">
+      <input id="cPw" type="password" placeholder="Để trống nếu không cần">
+      <button class="eye" type="button" data-for="cPw" aria-label="Hiện mật khẩu"><span data-icon="eye"></span></button>
+    </div>
+    <label for="cMap">BẢN ĐỒ</label>
+    <select id="cMap" class="sel">
+      <option>Thành phố ven biển</option>
+      <option>Cảng Biển</option>
+      <option>Vịnh Xanh</option>
+      <option>Biển Mờ Sương</option>
+      <option>Hải Cảng 88</option>
+    </select>
+    <p class="note">Phòng sẽ hiển thị trong Sảnh chơi. Bạn là chủ phòng sau khi tạo.</p>
+    <p class="err" id="cErr"></p>
+    <div class="row2">
+      <button class="btn ghost2" type="button" data-close>HỦY</button>
+      <button class="btn orange" type="submit">+ TẠO PHÒNG</button>
+    </div>
+  </form>
+</div>
+
+<!-- ĐANG TẠO / CHỜ NGƯỜI CHƠI -->
+<div class="overlay" id="waitModal">
+  <div class="modal">
+    <h2 class="wtitle"><span class="spin"></span>ĐANG TẠO PHÒNG...</h2>
+    <div class="kv"><span>MÃ PHÒNG</span><b class="code" id="wCode"></b></div>
+    <div class="kv"><span>TÊN PHÒNG</span><b id="wName"></b></div>
+    <hr>
+    <p class="pl" id="wCount"></p>
+    <div class="slots" id="wSlots"></div>
+    <p class="wmsg" id="wMsg"></p>
+    <div class="row2">
+      <button class="btn ghost2" id="copyBtn" type="button">Sao chép mã phòng</button>
+      <button class="btn danger" id="cancelRoom" type="button">HỦY PHÒNG</button>
+    </div>
+    <p class="hint">Chia sẻ mã phòng cho bạn bè để họ có thể tham gia</p>
+  </div>
+</div>
+
+<!-- ĐĂNG NHẬP -->
+<div class="overlay" id="loginModal">
+  <div class="modal">
+    <button class="close" type="button" data-close aria-label="Đóng">✕</button>
+    <h2>ĐĂNG NHẬP</h2>
+    <p class="sub">Đăng nhập để tiếp tục chơi</p>
+    <button class="gbtn" id="gglLogin" type="button"><span data-icon="g"></span>Đăng nhập bằng Google</button>
+    <div class="divider">hoặc</div>
+    <form id="loginForm" novalidate>
+      <label for="loginEmail">Email</label>
+      <div class="field"><input id="loginEmail" type="email" placeholder="you@example.com" autocomplete="email"></div>
+      <label for="loginPass">Mật khẩu</label>
+      <div class="field">
+        <input id="loginPass" type="password" placeholder="Nhập mật khẩu" autocomplete="current-password">
+        <button class="eye" type="button" data-for="loginPass" aria-label="Hiện mật khẩu"><span data-icon="eye"></span></button>
+      </div>
+      <p class="err" id="loginErr"></p>
+      <button class="btn orange full" id="loginBtn" type="submit" disabled>Đăng nhập</button>
+    </form>
+    <p class="switch">Chưa có tài khoản?<br><a id="toRegister">Tạo tài khoản</a></p>
+  </div>
+</div>
+
+<!-- TẠO TÀI KHOẢN -->
+<div class="overlay" id="regModal">
+  <div class="modal">
+    <button class="close" type="button" data-close aria-label="Đóng">✕</button>
+    <h2>TẠO TÀI KHOẢN</h2>
+    <p class="sub">Đăng ký để bắt đầu xây dựng thành phố</p>
+    <button class="gbtn" id="gglReg" type="button"><span data-icon="g"></span>Đăng ký bằng Google</button>
+    <div class="divider">hoặc</div>
+    <form id="regForm" novalidate>
+      <label for="regName">Tên người chơi</label>
+      <div class="field"><input id="regName" type="text" placeholder="Tên người chơi" maxlength="30"></div>
+      <label for="regEmail">Email</label>
+      <div class="field"><input id="regEmail" type="email" placeholder="you@example.com" autocomplete="email"></div>
+      <label for="regPass">Mật khẩu</label>
+      <div class="field">
+        <input id="regPass" type="password" placeholder="Ít nhất 6 ký tự" autocomplete="new-password">
+        <button class="eye" type="button" data-for="regPass" aria-label="Hiện mật khẩu"><span data-icon="eye"></span></button>
+      </div>
+      <label for="regPass2">Nhập lại mật khẩu</label>
+      <div class="field">
+        <input id="regPass2" type="password" placeholder="Nhập lại mật khẩu" autocomplete="new-password">
+        <button class="eye" type="button" data-for="regPass2" aria-label="Hiện mật khẩu"><span data-icon="eye"></span></button>
+      </div>
+      <label class="check"><input type="checkbox" id="regTerms"><span>Tôi đồng ý với <a href="#" id="termsLink">điều khoản</a></span></label>
+      <p class="err" id="regErr"></p>
+      <button class="btn orange full" id="regBtn" type="submit" disabled>TẠO TÀI KHOẢN</button>
+    </form>
+    <p class="switch">Đã có tài khoản?<br><a id="toLogin">Đăng nhập</a></p>
+  </div>
+</div>
+
+<!-- BẠN BÈ -->
+<main class="screen" id="friends">
+  <header class="bar">
+    <button class="ghost" id="fBack" type="button">← Trang chủ</button>
+    <div class="brand"><div><b>THÀNH PHỐ VEN BIỂN</b><small>Bạn bè</small></div></div>
+    <span></span>
+  </header>
+  <section class="panel">
+    <div class="fh">TÌM NGƯỜI CHƠI</div>
+    <div class="tools">
+      <div class="search"><span data-icon="search"></span><input id="fSearch" type="search" placeholder="Nhập tên người chơi..." autocomplete="off"></div>
+    </div>
+    <div id="fResults"></div>
+  </section>
+  <section class="panel">
+    <div class="fh" id="fInTitle">LỜI MỜI KẾT BẠN</div>
+    <div id="fIn"></div>
+  </section>
+  <section class="panel">
+    <div class="fh">BẠN BÈ (<span id="fCount">0</span>)</div>
+    <div id="fList"></div>
+  </section>
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+const $=s=>document.querySelector(s), $$=s=>document.querySelectorAll(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const CH='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+const ICON={
+  g:'<svg viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>',
+  eye:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>',
+  user:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-7 8-7s8 3 8 7"/></svg>',
+  search:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>',
+  people:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-4 3-6 6.5-6s6.5 2 6.5 6"/><circle cx="17" cy="9" r="2.8"/><path d="M16 14c3 0 5 1.6 5 5"/></svg>',
+  crane:'<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 44 22 10 38 44M14 32h16M22 10V5M4 10h40M34 10v14M30 24h10v10H30z"/></svg>',
+  target:'<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="24" cy="24" r="14"/><circle cx="24" cy="24" r="4"/><path d="M24 4v8M24 36v8M4 24h8M36 24h8"/></svg>',
+  bag:'<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 16h28l-2 27H12z"/><path d="M18 16v-5a6 6 0 0 1 12 0v5"/></svg>'
+};
+$$('[data-icon]').forEach(el=>el.innerHTML=ICON[el.dataset.icon]);
+const TILES=[['XÂY DỰNG','crane'],['NHIỆM VỤ','target'],['BẠN BÈ','people'],['CỬA HÀNG','bag']];
+$('#homeTiles').innerHTML=TILES.map(([n,i])=>`<div class="tw"><button class="tile" type="button" data-tile="${n}" aria-label="${n}">${ICON[i]}</button><span>${n}</span></div>`).join('');
+
+/* trạng thái chung */
+let db=null, me=null, rooms=[], maxP=8, mode='public', curCode=null, waitUnsub=null, tt;
+try{me=JSON.parse(localStorage.getItem('tpvb_me')||'null')}catch(e){me=null}
+const saveMe=v=>{me=v;try{localStorage.setItem('tpvb_me',JSON.stringify(v))}catch(e){}};
+const newId=()=>crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2,12);
+const newCode=()=>Array.from({length:6},()=>CH[Math.random()*CH.length|0]).join('');
+async function sha(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+
+/* kết nối kho dữ liệu chung của trang */
+const dbReady=(async()=>{try{db=await window.claude.use('db')}catch(e){db=null}if(db){watchRooms();watchSocial()}return db})();
+async function needDb(){await dbReady;if(!db){toast('Chưa kết nối được dữ liệu chung. Hãy mở link bằng tài khoản được chia sẻ.');return false}return true}
+function watchRooms(){
+  db.collection('rooms').onSnapshot(s=>{
+    rooms=s.docs.map(d=>d.data()).filter(Boolean).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
+    renderRooms();
+  },()=>toast('Mất kết nối dữ liệu chung'));
+}
+
+/* tiện ích giao diện */
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),2600)}
+function go(id){$$('.screen').forEach(s=>s.classList.toggle('on',s.id===id));window.scrollTo(0,0)}
+function openModal(id){closeModals();$('#'+id).classList.add('open')}
+function closeModals(){
+  $$('.overlay.open').forEach(o=>o.classList.remove('open'));
+  if(waitUnsub){waitUnsub();waitUnsub=null}
+}
+function renderAuth(){$$('.auth').forEach(b=>{b.innerHTML=ICON.user+'<span></span>';b.querySelector('span').textContent=me?me.name:'ĐĂNG NHẬP';b.title=me?'Bấm để đăng xuất':''})}
+$$('.auth').forEach(b=>b.onclick=()=>{
+  if(me){const n=me.name;saveMe(null);renderAuth();go('home');toast('Đã đăng xuất '+n)}
+  else openModal('loginModal');
+});
+
+/* điều hướng */
+$('#playBtn').onclick=()=>{
+  if(me)go('lobby');
+  else{toast('Bạn cần đăng nhập để chơi');openModal('loginModal')}
+};
+$('#backBtn').onclick=()=>go('home');
+document.addEventListener('click',e=>{const t=e.target.closest('[data-tile]');if(!t)return;if(t.dataset.tile==='BẠN BÈ')go('friends');else toast(`Mục "${t.dataset.tile}" đang được cập nhật`)});
+$$('[data-close]').forEach(b=>b.onclick=closeModals);
+$$('.overlay').forEach(o=>o.onclick=e=>{if(e.target===o)closeModals()});
+document.onkeydown=e=>{if(e.key==='Escape')closeModals()};
+$$('.eye').forEach(b=>b.onclick=()=>{const i=document.getElementById(b.dataset.for);i.type=i.type==='password'?'text':'password'});
+$('#toLogin').onclick=()=>openModal('loginModal');
+$('#toRegister').onclick=()=>openModal('regModal');
+$('#gglLogin').onclick=$('#gglReg').onclick=()=>toast('Đăng nhập Google chưa kết nối trong bản thử');
+$('#termsLink').onclick=e=>{e.preventDefault();toast('Điều khoản sẽ cập nhật sau')};
+
+/* đăng nhập: đọc tài khoản từ kho chung, so mật khẩu đã băm */
+const L={f:$('#loginForm'),e:$('#loginEmail'),p:$('#loginPass'),b:$('#loginBtn'),r:$('#loginErr')};
+const syncL=()=>{L.b.disabled=!(L.e.value.trim()&&L.p.value)};
+[L.e,L.p].forEach(i=>i.oninput=()=>{L.r.textContent='';syncL()});
+L.f.onsubmit=async e=>{
+  e.preventDefault();
+  if(!await needDb())return;
+  L.b.disabled=true;
+  try{
+    const acc=await db.doc('accounts/'+await sha('mail|'+L.e.value.trim().toLowerCase())).get();
+    if(!acc.exists){L.r.textContent='Email chưa có tài khoản. Bấm "Tạo tài khoản" để đăng ký.';return}
+    const a=acc.data();
+    if(await sha(L.p.value+'|'+a.uid)!==a.ph){L.r.textContent='Mật khẩu không đúng. Hãy thử lại.';return}
+    saveMe({uid:a.uid,name:a.name});ensureProfile();renderFriends();renderAuth();closeModals();
+    L.p.value='';L.r.textContent='';toast('Đăng nhập thành công! Chào '+a.name);
+  }catch(err){L.r.textContent='Không kết nối được máy chủ. Thử lại sau.'}
+  finally{syncL()}
+};
+
+/* tạo tài khoản: ghi vào kho chung, mật khẩu chỉ lưu dạng băm */
+const R={f:$('#regForm'),n:$('#regName'),e:$('#regEmail'),p:$('#regPass'),p2:$('#regPass2'),t:$('#regTerms'),b:$('#regBtn'),r:$('#regErr')};
+const syncR=()=>{R.b.disabled=!(R.n.value.trim()&&R.e.value.trim()&&R.p.value&&R.p2.value&&R.t.checked)};
+[R.n,R.e,R.p,R.p2,R.t].forEach(i=>{i.oninput=i.onchange=()=>{R.r.textContent='';syncR()}});
+R.f.onsubmit=async e=>{
+  e.preventDefault();
+  const n=R.n.value.trim(), em=R.e.value.trim().toLowerCase();
+  let m='';
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em))m='Email không hợp lệ.';
+  else if(R.p.value.length<6)m='Mật khẩu cần ít nhất 6 ký tự.';
+  else if(R.p.value!==R.p2.value)m='Mật khẩu nhập lại chưa khớp.';
+  if(m){R.r.textContent=m;return}
+  if(!await needDb())return;
+  try{
+    const ref=db.doc('accounts/'+await sha('mail|'+em));
+    if((await ref.get()).exists){R.r.textContent='Email này đã có tài khoản. Hãy đăng nhập.';return}
+    const uid=newId();
+    await ref.set({name:n,uid,ph:await sha(R.p.value+'|'+uid)});
+    R.f.reset();R.r.textContent='';syncR();
+    toast(`Đã lưu tài khoản ${n}! Hãy đăng nhập.`);
+    openModal('loginModal');L.e.value=em;L.p.value='';syncL();
+  }catch(err){R.r.textContent='Không lưu được tài khoản. Thử lại sau.'}
+};
+
+/* sảnh chơi: danh sách phòng cập nhật trực tiếp */
+$('#search').oninput=renderRooms;
+$('#refresh').onclick=()=>{renderRooms();toast('Đã làm mới danh sách phòng')};
+$('#rooms').onclick=e=>{const b=e.target.closest('.jb');if(b&&!b.disabled)join(b.dataset.code)};
+function renderRooms(){
+  const q=$('#search').value.trim().toLowerCase();
+  const list=rooms.filter(r=>r.name.toLowerCase().includes(q));
+  $('#rooms').innerHTML=list.map(r=>{
+    const players=r.players||{}, n=Object.keys(players).length;
+    const mine=!!(me&&players[me.uid]), full=n>=r.max, dis=full&&!mine;
+    return `<div class="room">
+      <div class="rinfo"><i class="dot${me&&r.owner===me.uid?' me':''}"></i><div><b>PHÒNG #${esc(r.code)} — ${esc(r.name)}</b><small>Bản đồ: ${esc(r.map)} • Chế độ: ${r.mode==='private'?'Riêng tư':'Công khai'}${r.hasPw?' • Có mật khẩu':''} • Chủ phòng: ${esc(r.ownerName)}</small></div></div>
+      <div class="cnt">${n}/${r.max} ${ICON.people}</div>
+      <div class="act"><span class="pill ${full?'full':'wait'}">${full?'Đã đầy':'Đang chờ'}</span><button class="btn jb ${dis?'':'teal'}" data-code="${esc(r.code)}" ${dis?'disabled':''}>${dis?'ĐẦY':mine?'VÀO PHÒNG':'THAM GIA'}</button></div>
+    </div>`;
+  }).join('')||(rooms.length?'<p class="none">Không có phòng khớp với tìm kiếm.</p>':'');
+  $('#empty').style.display=rooms.length?'none':'flex';
+  $('#count').textContent=`Hiển thị ${list.length} / ${rooms.length} phòng`;
+}
+async function join(code){
+  if(!me)return openModal('loginModal');
+  if(!await needDb())return;
+  const ref=db.doc('rooms/'+code);
+  const s=await ref.get();
+  if(!s.exists)return toast('Không tìm thấy phòng với mã này');
+  const r=s.data(), players=r.players||{};
+  if(players[me.uid])return openWait(code);
+  if(Object.keys(players).length>=r.max)return toast('Phòng đã đầy');
+  if(r.hasPw){
+    const pw=prompt('Nhập mật khẩu phòng:');
+    if(pw===null)return;
+    if(await sha('room|'+pw)!==r.pwh)return toast('Sai mật khẩu phòng');
+  }
+  await ref.update({players:{[me.uid]:{name:me.name}}});
+  toast('Đã tham gia phòng '+r.name);
+  openWait(code);
+}
+$('#quick').onclick=()=>{
+  const r=rooms.find(x=>x.owner!==(me&&me.uid)&&!(x.players||{})[me&&me.uid]&&Object.keys(x.players||{}).length<x.max&&!x.hasPw);
+  r?join(r.code):toast('Chưa có phòng công khai phù hợp. Hãy tạo phòng mới!');
+};
+$('#joinCode').onclick=()=>{const c=(prompt('Nhập mã phòng (6 ký tự):')||'').trim().toUpperCase();if(c)join(c)};
+
+/* tạo phòng */
+const C={f:$('#createForm'),n:$('#cName'),pw:$('#cPw'),map:$('#cMap'),r:$('#cErr')};
+const setSeg=()=>$$('.seg button').forEach(b=>b.classList.toggle('on',b.dataset.mode===mode));
+$$('.seg button').forEach(b=>b.onclick=()=>{mode=b.dataset.mode;setSeg()});
+$('#minus').onclick=()=>{maxP=Math.max(2,maxP-1);$('#cMax').textContent=maxP};
+$('#plus').onclick=()=>{maxP=Math.min(8,maxP+1);$('#cMax').textContent=maxP};
+$('#openCreate').onclick=()=>{
+  if(!me)return openModal('loginModal');
+  C.n.value='';C.pw.value='';C.r.textContent='';
+  maxP=8;mode='public';$('#cMax').textContent=maxP;setSeg();
+  openModal('createModal');
+};
+C.f.onsubmit=async e=>{
+  e.preventDefault();
+  const name=C.n.value.trim();
+  if(!name){C.r.textContent='Vui lòng nhập tên phòng.';return}
+  if(!await needDb())return;
+  try{
+    const code=newCode();
+    const pw=C.pw.value;
+    await db.doc('rooms/'+code).set({
+      code,name,max:maxP,mode,map:C.map.value,
+      hasPw:!!pw, pwh:pw?await sha('room|'+pw):'',
+      owner:me.uid, ownerName:me.name,
+      players:{[me.uid]:{name:me.name}},
+      createdAt:Date.now()
+    });
+    openWait(code);
+  }catch(err){C.r.textContent='Không tạo được phòng. Thử lại sau.'}
+};
+
+/* màn chờ: theo dõi phòng trực tiếp */
+function openWait(code){
+  curCode=code;
+  openModal('waitModal');
+  waitUnsub=db.doc('rooms/'+code).onSnapshot(s=>{
+    if(!s.exists){closeModals();toast('Phòng đã bị hủy');return}
+    renderWait(s.data());
+  },()=>toast('Mất kết nối phòng'));
+}
+function renderWait(r){
+  const players=Object.entries(r.players||{}).sort((a,b)=>(b[0]===r.owner)-(a[0]===r.owner));
+  $('#wCode').textContent=r.code;
+  $('#wName').textContent=r.name;
+  $('#wCount').textContent=`NGƯỜI CHƠI (${players.length}/${r.max})`;
+  let h='';
+  for(let i=0;i<r.max;i++){
+    const p=players[i];
+    if(p){
+      const isOwner=p[0]===r.owner, isMe=!!me&&p[0]===me.uid;
+      h+=`<div class="slot"><div class="av${isMe?' own':''}">${ICON.user}${isOwner?'<i class="crown">♛</i>':''}</div><small>${isMe?'Bạn':esc(p[1].name)}${isOwner?' (Chủ phòng)':''}</small></div>`;
+    }else h+=`<div class="slot"><div class="av">+</div><small>Đang chờ...</small></div>`;
+  }
+  $('#wSlots').innerHTML=h;
+  $('#wMsg').textContent=players.length>=r.max?'Phòng đã đủ người chơi!':'Đang chờ người chơi tham gia...';
+  $('#cancelRoom').textContent=me&&r.owner===me.uid?'HỦY PHÒNG':'RỜI PHÒNG';
+}
+$('#copyBtn').onclick=()=>{
+  if(navigator.clipboard)navigator.clipboard.writeText(curCode).catch(()=>{});
+  toast('Đã sao chép mã phòng '+curCode);
+};
+$('#cancelRoom').onclick=async()=>{
+  if(!await needDb())return;
+  try{
+    const ref=db.doc('rooms/'+curCode), s=await ref.get();
+    if(!s.exists){closeModals();return}
+    const r=s.data();
+    if(r.owner===me.uid){
+      await ref.delete();
+      closeModals();toast('Đã hủy phòng');
+    }else{
+      const players={...(r.players||{})};
+      delete players[me.uid];
+      await ref.set({...r,players});
+      closeModals();toast('Đã rời phòng');
+    }
+  }catch(err){toast('Chưa thực hiện được. Thử lại sau.')}
+};
+
+/* ===== BẠN BÈ ===== */
+let profiles=[], reqs=[], seenReq=null;
+const norm=s=>s.trim().toLowerCase();
+function ensureProfile(){
+  if(me&&db)db.doc('profiles/'+me.uid).set({uid:me.uid,name:me.name,nl:me.name.toLowerCase()}).catch(()=>{});
+}
+function watchSocial(){
+  ensureProfile();
+  db.collection('profiles').onSnapshot(s=>{
+    profiles=s.docs.map(d=>d.data()).filter(Boolean);
+    renderFriends();
+  },()=>{});
+  db.collection('friendReqs').onSnapshot(s=>{
+    reqs=s.docs.map(d=>d.data()).filter(Boolean);
+    const inc=reqs.filter(r=>me&&r.to===me.uid&&r.status==='pending');
+    if(seenReq)inc.filter(r=>!seenReq.has(r.from)).forEach(r=>toast(`${r.fromName} muốn kết bạn với bạn`));
+    seenReq=new Set(inc.map(r=>r.from));
+    renderFriends();
+  },()=>{});
+}
+function relation(uid){
+  if(!me)return 'none';
+  if(reqs.some(r=>r.status==='accepted'&&((r.from===me.uid&&r.to===uid)||(r.from===uid&&r.to===me.uid))))return 'friend';
+  if(reqs.some(r=>r.status==='pending'&&r.from===me.uid&&r.to===uid))return 'sent';
+  if(reqs.some(r=>r.status==='pending'&&r.from===uid&&r.to===me.uid))return 'incoming';
+  return 'none';
+}
+function renderFriends(){
+  const q=norm($('#fSearch').value);
+  $('#fResults').innerHTML=q?profiles
+    .filter(p=>!(me&&p.uid===me.uid)&&(p.nl||norm(p.name)).includes(q))
+    .slice(0,10)
+    .map(p=>{
+      const btn={
+        friend:'<button class="fplus" disabled title="Đã là bạn">✓</button>',
+        sent:'<button class="fplus" disabled title="Đã gửi lời mời">…</button>',
+        incoming:`<button class="fplus" data-accept="${esc(p.uid)}" title="Chấp nhận">✓</button>`,
+        none:`<button class="fplus" data-add="${esc(p.uid)}" title="Kết bạn">+</button>`
+      }[relation(p.uid)];
+      return `<div class="frow"><div class="fname">${esc(p.name)}</div>${btn}</div>`;
+    }).join(''):'';
+
+  const inc=reqs.filter(r=>me&&r.to===me.uid&&r.status==='pending');
+  $('#fInTitle').textContent=`LỜI MỜI KẾT BẠN (${inc.length})`;
+  $('#fIn').innerHTML=inc.map(r=>`<div class="frow"><div class="finc"><b>${esc(r.fromName)}</b><small>muốn gửi lời kết bạn với bạn</small></div><div class="fbtns"><button class="btn teal" data-accept="${esc(r.from)}">Chấp nhận</button><button class="btn ghost2" data-no="${esc(r.from)}">Từ chối</button></div></div>`).join('')||'<p class="fempty">Chưa có lời mời nào</p>';
+
+  const fr=me?reqs.filter(r=>r.status==='accepted'&&(r.from===me.uid||r.to===me.uid)).map(r=>r.from===me.uid?{name:r.toName}:{name:r.fromName}):[];
+  $('#fCount').textContent=fr.length;
+  $('#fList').innerHTML=fr.map(f=>`<div class="frow"><div class="fname">${esc(f.name)}</div><span class="pill wait">Bạn bè</span></div>`).join('')||'<p class="fempty">Chưa có bạn bè. Hãy tìm và kết bạn!</p>';
+
+  const t=document.querySelector('[data-tile="BẠN BÈ"]');
+  if(t){
+    let b=t.parentElement.querySelector('.badge');
+    if(!inc.length){if(b)b.remove()}
+    else{if(!b){b=document.createElement('i');b.className='badge';t.parentElement.appendChild(b)}b.textContent=inc.length}
+  }
+}
+async function sendReq(uid){
+  if(!me){toast('Bạn cần đăng nhập để kết bạn');return openModal('loginModal')}
+  if(!await needDb())return;
+  const p=profiles.find(x=>x.uid===uid);
+  if(!p)return;
+  try{
+    await db.doc(`friendReqs/${me.uid}__${uid}`).set({from:me.uid,fromName:me.name,to:uid,toName:p.name,status:'pending',at:Date.now()});
+    toast(`Đã gửi lời kết bạn tới ${p.name}`);
+  }catch(err){toast('Chưa gửi được lời mời. Thử lại sau.')}
+}
+async function answer(from,ok){
+  if(!me||!await needDb())return;
+  try{
+    const ref=db.doc(`friendReqs/${from}__${me.uid}`);
+    if(ok)await ref.update({status:'accepted'});
+    else await ref.delete();
+    toast(ok?'Đã kết bạn!':'Đã từ chối lời mời');
+  }catch(err){toast('Chưa thực hiện được. Thử lại sau.')}
+}
+$('#fBack').onclick=()=>go('home');
+$('#fSearch').oninput=renderFriends;
+$('#friends').onclick=e=>{
+  const b=e.target.closest('button[data-add],button[data-accept],button[data-no]');
+  if(!b)return;
+  if(b.dataset.add)sendReq(b.dataset.add);
+  else if(b.dataset.accept)answer(b.dataset.accept,true);
+  else answer(b.dataset.no,false);
+};
+
+/* khởi động */
+renderAuth();syncL();syncR();
+dbReady.then(d=>{if(!d)setTimeout(()=>toast('Chưa kết nối được dữ liệu chung. Hãy mở link bằng tài khoản được chia sẻ.'),800)});
+</script>
+</body>
+</html>
+<script async src="/.netlify/scripts/hud?variant=owner-private" data-nf-variant="owner-private" data-netlify-site-id="cafca5de-3e37-4973-b795-ade2fae45ba0" data-app-host="app.netlify.com"></script>
